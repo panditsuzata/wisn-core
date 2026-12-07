@@ -1,5 +1,7 @@
 <x-app-layout>
-    @php($canManageDepartments = auth()->user()->isSuperAdmin())
+    @php
+        $canManageDepartments = auth()->user()->isSuperAdmin();
+    @endphp
 
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
