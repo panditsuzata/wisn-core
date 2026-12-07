@@ -194,7 +194,7 @@ One department can have many workload activities; each activity belongs to one d
 
 | Table | What it stores | Important fields / links |
 |---|---|---|
-| `users` | Application login accounts. | Name, email, password hash, verification timestamp, `is_admin` for regular Admin access, and `is_super_admin` for department/workload-profile management. |
+| `users` | Application login accounts. | Name, email, password hash, verification timestamp, `is_admin` for regular Admin access, and `is_super_admin` for department management. |
 | `departments` | One row per hospital department. | Name, type, `current_staff`, annual workdays, holidays, leave, training, and hours per day. |
 | `workload_activities` | One row per task included in WISN. | `department_id`, name, type, time standard, annual volume. Department deletion cascades to these activities in the original schema. |
 
@@ -357,7 +357,7 @@ The guide above describes the **formula currently coded in this repository**. It
 ### C. Workload activities
 
 1. Activity routes are nested under a department, for example `/departments/{department}/activities`; signed-in users can read the workload profile.
-2. Only the Super Admin can create, edit, or delete workload activities; those mutation routes use the same `superadmin` middleware.
+2. Any signed-in user, including regular Admins and non-Admin users, can create, edit, update, and delete activities in existing departments. These routes require authentication but do not use the `superadmin` middleware; only department record mutations use that gate.
 3. The controller validates name, type, time standard, and annual volume rules.
 4. The activity is stored with a `department_id` foreign key.
 5. The next dashboard/report request loads the updated activities and recalculates the WISN result; calculations are not cached in a separate results table.
@@ -503,7 +503,7 @@ Use this as an **18–22 minute guided code tour**. It is written as presenter i
 
 **Find/show:** `Route::middleware(['auth', 'verified'])`, then the `GET /dashboard` route that points to `DashboardController::index`. Also point out the department/activity routes and `GET /report`, but stay on the dashboard route for the main trace.
 
-**Tell them:** “A route connects a URL and HTTP action to PHP code. When an authenticated browser asks for `/dashboard`, Laravel sends the request to `DashboardController::index`. Department and workload-activity reads are available to signed-in users; their create/edit/update/delete routes are separately guarded by `superadmin`, so the regular Admin flag alone does not grant those permissions. The email-verification caveat is explained later, so I will not claim verification is effectively enforced without checking the User model.”
+**Tell them:** “A route connects a URL and HTTP action to PHP code. When an authenticated browser asks for `/dashboard`, Laravel sends the request to `DashboardController::index`. Department and activity reads are available to signed-in users. Only department create/store/edit/update/delete routes use `superadmin`; any signed-in user can manage activities in existing departments, with no Admin flag required. The email-verification caveat is explained later, so I will not claim verification is effectively enforced without checking the User model.”
 
 **Move on:** “The route hands the request to the controller.”
 
@@ -677,7 +677,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by `php artisan serve`, then visit `/login`. The main navigation is rendered by `resources/views/layouts/navigation.blade.php`. For a manual empty-data demo, use the Super Admin to create departments and activities, and sign in as the regular Admin to verify those views are read-only. Operations target configuration remains available to Admin accounts, including the Super Admin.
+Open the URL printed by `php artisan serve`, then visit `/login`. The main navigation is rendered by `resources/views/layouts/navigation.blade.php`. For a manual empty-data demo, use the Super Admin to create departments; any signed-in account can then create and manage activities in those existing departments. Regular Admins and other users cannot change department records, but their activity controls are available. Operations target configuration remains available to Admin accounts, including the Super Admin.
 
 **Seed warning:** the default `DatabaseSeeder` is destructive to existing department/activity data. Never run it against real hospital or operational data. It does not create staffing standards; local approval and entry are required before target-based ratios are used.
 
@@ -715,7 +715,7 @@ If the web app is not running, start it from the repository root with `php artis
 
 ### Step 1 — Log in and arrive at the dashboard
 
-1. Open `/login` and sign in as either test account. Use `superadmin@wisn.org` to practise department/activity management; `admin@wisn.org` is read-only for those areas. Both demo passwords are `password`.
+1. Open `/login` and sign in as either test account. Use `superadmin@wisn.org` to practise department management. Both the Super Admin and regular Admin (and any other signed-in user) can manage workload activities inside existing departments; the regular Admin cannot change department records. Both demo passwords are `password`.
 2. The browser first makes `GET /login`. `routes/auth.php` maps it to `AuthenticatedSessionController@create`, which returns `resources/views/auth/login.blade.php`.
 3. Submitting the form sends `POST /login`. `AuthenticatedSessionController@store` calls `LoginRequest::authenticate()`, regenerates the session ID, and redirects to the intended page. The normal home path is `/dashboard` (`RouteServiceProvider::HOME`).
 4. `GET /dashboard` is registered in `routes/web.php` as `dashboard`. It passes through the authenticated application middleware and reaches `DashboardController@index`.
@@ -730,7 +730,7 @@ If the web app is not running, start it from the repository root with `php artis
 1. Use the navigation link **Departments**. It points to `route('departments.index')`, which is `GET /departments`.
 2. `GET /departments` in `routes/web.php` maps the request to `DepartmentController@index`; only department mutations are grouped behind the `superadmin` middleware.
 3. The controller runs `Department::withCount('activities')->get()` and passes the result to `resources/views/departments/index.blade.php`.
-4. With no rows, **only the Super Admin** sees **Add First Department**. Regular Admin and other users can view the department list and workload profiles but cannot create, edit, delete, or change workload activities. The default `DatabaseSeeder` (not used for this empty-data exercise) provides Intensive Care Unit (ICU), Emergency Department, General Medical Ward, and Surgical Ward with sample activities.
+4. With no rows, **only the Super Admin** sees **Add First Department**. Regular Admin and other users can view the department list but cannot create, edit, update, or delete department records. Any signed-in user can manage workload activities within existing departments, so first create a department as Super Admin before practising activity changes. The default `DatabaseSeeder` (not used for this empty-data exercise) provides Intensive Care Unit (ICU), Emergency Department, General Medical Ward, and Surgical Ward with sample activities.
 
 **Show:** the navigation link, the `GET /departments` read route and Super Admin-only mutation routes in `routes/web.php`, `DepartmentController@index`, the `Department` model, and the empty-state branch in `departments/index.blade.php`.
 
@@ -936,12 +936,12 @@ None is a substitute for another. Operations does not update the WISN dashboard 
 
 ### Step 14 — Open Admin Profile, User Profile, and log out
 
-There is no separate “Admin Profile” page. Admin and Super Admin accounts use the same **Profile Settings** page as any other signed-in user. `is_admin` permits target-standard configuration; `is_super_admin` permits department and workload-activity changes, and a Super Admin also passes the regular Admin middleware check.
+There is no separate “Admin Profile” page. Admin and Super Admin accounts use the same **Profile Settings** page as any other signed-in user. `is_admin` permits target-standard configuration; `is_super_admin` permits department record changes. All signed-in users can manage workload activities in existing departments, and a Super Admin also passes the regular Admin middleware check.
 
 1. Open the user menu and click **Profile**. `GET /profile` → `ProfileController@edit` → `resources/views/profile/edit.blade.php`, which includes three partial forms.
 2. **Profile information:** save name/email. The form sends `PATCH /profile`; `ProfileController@update` uses `ProfileUpdateRequest`, fills the current user, clears `email_verified_at` if email changes, saves, and redirects back. It does not edit `is_admin` or `is_super_admin`.
 3. **Password:** enter current/new/confirmation. The form sends `PUT /password` to Breeze's `Auth\PasswordController@update` and shows validation/status feedback.
-4. **Delete account:** the form sends `DELETE /profile` to `ProfileController@destroy`; it requires the current password, logs out, deletes the user, and invalidates the session. **Do not delete the only Super Admin account** if the facility still needs department/workload-profile management.
+4. **Delete account:** the form sends `DELETE /profile` to `ProfileController@destroy`; it requires the current password, logs out, deletes the user, and invalidates the session. **Do not delete the only Super Admin account** if the facility still needs department records managed.
 5. Optional: `/register` uses Breeze's `RegisteredUserController`; newly registered users receive the database defaults `is_admin=false` and `is_super_admin=false`. There is no application screen to promote them to either role. The current User model also does not implement `MustVerifyEmail`, so treat the `verified` middleware behavior as a caveat, not as guaranteed email enforcement.
 6. Use the navigation logout action. `POST /logout` calls `AuthenticatedSessionController@destroy`, logs out, invalidates the session, and returns to `/`.
 
@@ -960,7 +960,7 @@ There is no separate “Admin Profile” page. Admin and Super Admin accounts us
 - [ ] I left targets blank unless I deliberately used clearly labelled training-only standards in a disposable database.
 - [ ] I understand that an approved move is still only an aggregate human review and changes no nurse roster or actual counts.
 - [ ] I checked the same Profile Settings page as admin and understand why it is not a separate Admin Profile page.
-- [ ] I did not delete the only Super Admin account needed to manage departments and workload activities.
+- [ ] I did not delete the only Super Admin account needed to manage departments.
 
 ### Presenter file order for this practical walkthrough
 
@@ -995,13 +995,13 @@ There is no separate “Admin Profile” page. Admin and Super Admin accounts us
 
 ### Important access-control caveat
 
-The `is_admin` flag and `admin` middleware restrict target-standard configuration to Admins; Super Admin inherits that access. A separate `is_super_admin` flag and `superadmin` middleware restrict department and workload-activity create/update/delete actions to the Super Admin. Other signed-in users can view departments and workload profiles. Operational census entry and aggregate recommendation review remain available to authenticated users. The two demo accounts both use `password`, so change both passwords and secure the accounts before deployment.
+The `is_admin` flag and `admin` middleware restrict target-standard configuration to Admins; Super Admin inherits that access. A separate `is_super_admin` flag and `superadmin` middleware restrict department create/edit/update/delete actions to the Super Admin. Any signed-in user can view departments and workload profiles and can create, edit, update, or delete activities in existing departments; activity routes are not Super Admin-only. Operational census entry and aggregate recommendation review remain available to authenticated users. The two demo accounts both use `password`, so change both passwords and secure the accounts before deployment.
 
 The current `User` model has its `MustVerifyEmail` implementation commented out. Laravel's `verified` middleware only enforces verification for models that implement the verification contract. Therefore, do not claim email verification is effectively enforced without checking/fixing that model behavior.
 
 ### Tests
 
-The repository includes standard Breeze authentication/profile tests, `DepartmentAccessTest` for the seeded roles, read-only Admin/user access, and Super Admin department/activity CRUD, a WISN regression test, and operational feature tests for ratio-based required counts, midnight census-only behavior, OPD exclusion, missing standards, administrator-only configuration, recommendations, human approval, standard-change invalidation, stale rounds, superseding, and department-history protection. Run:
+The repository includes standard Breeze authentication/profile tests, `DepartmentAccessTest` for Super Admin-only department mutations and full activity CRUD by both regular Admins and other signed-in users, a WISN regression test, and operational feature tests for ratio-based required counts, midnight census-only behavior, OPD exclusion, missing standards, administrator-only configuration, recommendations, human approval, standard-change invalidation, stale rounds, superseding, and department-history protection. Run:
 
 ```bash
 php artisan test
@@ -1132,7 +1132,7 @@ Use the answer in quotes as the first response. Add detail only if the evaluator
 > “The operational schema has aggregate counts, not patient identifier fields. It has free-text notes, so the UI warns users not to enter names or identifiers.”
 
 **Q37. Are only managers allowed to configure and review?**
-> “Only a Super Admin can change department and workload-activity data. A regular Admin can configure staffing standards but cannot create, edit, or delete departments or activities. Authenticated users can enter census and record review decisions.”
+> “Only a Super Admin can create, edit, update, or delete departments. Any signed-in user, including a regular Admin or a non-Admin user, can create, edit, update, or delete workload activities in existing departments. Admin accounts can configure staffing standards, while authenticated users can enter census and record review decisions.”
 
 **Q38. Is email verification enforced?**
 > “The routes use Laravel's `verified` middleware name, but the current User model has the `MustVerifyEmail` implementation commented out. I would not claim verification is enforced until that is checked or corrected.”
@@ -1141,7 +1141,7 @@ Use the answer in quotes as the first response. Add detail only if the evaluator
 > “Turnover is a separate longer-term workforce-supply measure. I do not see a turnover table or service in this checked-in Laravel source, so it is not currently feeding the WISN calculation or operations recommendations.”
 
 **Q40. What are the main limitations?**
-> “The data are manually entered/demo-oriented, the model covers one facility, WISN inputs and operational ratios need local validation, and there is no roster/skills integration. Department/activity changes are Super Admin-only, but finer-grained access controls for other workflows remain limited.”
+> “The data are manually entered/demo-oriented, the model covers one facility, WISN inputs and operational ratios need local validation, and there is no roster/skills integration. Department record changes are Super Admin-only; signed-in users can manage workload activities, while finer-grained access controls for other workflows remain limited.”
 
 **Q41. What would you build next?**
 > “First validate staffing standards with clinical leadership. Then define fine-grained access for operational entry and review, add a nurse roster and competency model, import reliable patient-flow and attendance data, show data freshness, and run recommendations in shadow mode before operational use.”
@@ -1192,7 +1192,7 @@ Use the answer in quotes as the first response. Add detail only if the evaluator
 
 - [ ] I will call seed values simulated/demo values unless I can verify their source.
 - [ ] I will not claim an EHR integration, automatic deployment, or clinical validation that is not in the code.
-- [ ] I know all users share this single-facility department data; only the Super Admin can change departments/workload profiles, while broader operational actions remain available to signed-in users.
+- [ ] I know all users share this single-facility department data; only the Super Admin can change department records, while every signed-in user can manage workload activities and broader operational actions remain available to signed-in users.
 - [ ] I will not enter or show patient names/identifiers.
 - [ ] I ran `php artisan test` on a working environment—or will say clearly if I could not run it.
 - [ ] I have checked the email-verification caveat before claiming verified accounts.

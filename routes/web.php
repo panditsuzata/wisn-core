@@ -52,14 +52,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('departments.destroy');
     Route::get('/departments/{department}', [DepartmentController::class, 'show'])->name('departments.show');
 
-    // Workload profiles are readable to signed-in users; their CRUD is Super Admin-only.
+    // Signed-in users can view and manage workload activities inside existing departments.
     Route::get('departments/{department}/activities', [WorkloadActivityController::class, 'index'])->name('activities.index');
-    Route::middleware('superadmin')->group(function () {
-        Route::post('departments/{department}/activities', [WorkloadActivityController::class, 'store'])->name('activities.store');
-        Route::get('departments/{department}/activities/{activity}/edit', [WorkloadActivityController::class, 'edit'])->name('activities.edit');
-        Route::put('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'update'])->name('activities.update');
-        Route::delete('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'destroy'])->name('activities.destroy');
-    });
+    Route::post('departments/{department}/activities', [WorkloadActivityController::class, 'store'])->name('activities.store');
+    Route::get('departments/{department}/activities/{activity}/edit', [WorkloadActivityController::class, 'edit'])->name('activities.edit');
+    Route::put('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'update'])->name('activities.update');
+    Route::delete('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'destroy'])->name('activities.destroy');
     
     // PDF Report Generation
     Route::get('/report', [ReportController::class, 'generate'])->name('report.generate');

@@ -1,11 +1,8 @@
 <x-app-layout>
-    @php
-        $canManageDepartmentData = auth()->user()->isSuperAdmin();
-    @endphp
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-                <h2 class="font-bold text-xl text-gray-800">{{ $canManageDepartmentData ? 'Manage Activities' : 'Workload Activities' }}</h2>
+                <h2 class="font-bold text-xl text-gray-800">Manage Activities</h2>
                 <p class="text-sm text-gray-500 mt-0.5">Workload components for <span class="text-teal-600 font-medium">{{ $department->name }}</span></p>
             </div>
             <a href="{{ route('departments.index') }}" class="text-gray-500 hover:text-gray-700 font-medium text-sm inline-flex items-center gap-1 transition">
@@ -99,18 +96,9 @@
         </div>
     </div>
 
-    @unless($canManageDepartmentData)
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 pt-5">
-            <div class="rounded-lg border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700">
-                This workload profile is read-only. Department and activity changes are managed by the Super Admin.
-            </div>
-        </div>
-    @endunless
-
     <div class="py-6 max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            @if($canManageDepartmentData)
             {{-- ADD ACTIVITY FORM --}}
             <div class="lg:col-span-1">
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -210,10 +198,8 @@
                 </div>
             </div>
 
-            @endif
-
             {{-- ACTIVITY LIST --}}
-            <div class="{{ $canManageDepartmentData ? 'lg:col-span-2' : 'lg:col-span-3' }}">
+            <div class="lg:col-span-2">
                 @if (session('success'))
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4 flex items-center gap-3">
                         <div class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -244,7 +230,7 @@
                                 </svg>
                             </div>
                             <h4 class="text-sm font-semibold text-gray-700 mb-1">No activities yet</h4>
-                            <p class="text-xs text-gray-400">{{ $canManageDepartmentData ? 'Use the form on the left to add the first workload activity.' : 'The Super Admin has not configured workload activities for this department yet.' }}</p>
+                            <p class="text-xs text-gray-400">Use the form on the left to add the first workload activity.</p>
                         </div>
                     @else
                         <div class="overflow-x-auto">
@@ -255,9 +241,7 @@
                                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Type</th>
                                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Time (Hrs)</th>
                                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Volume</th>
-                                        @if($canManageDepartmentData)
-                                            <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
-                                        @endif
+                                        <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-50">
@@ -286,7 +270,6 @@
                                         </td>
                                         <td class="px-5 py-3.5 text-sm font-semibold text-gray-700 font-mono">{{ $activity->time_standard_hours }}</td>
                                         <td class="px-5 py-3.5 text-sm text-gray-500 font-mono">{{ $activity->annual_volume ?? '—' }}</td>
-                                        @if($canManageDepartmentData)
                                         <td class="px-5 py-3.5">
                                             <div class="flex items-center gap-2">
                                                 <a href="{{ route('activities.edit', [$department->id, $activity->id]) }}"
@@ -310,7 +293,6 @@
                                                 </form>
                                             </div>
                                         </td>
-                                        @endif
                                     </tr>
                                     @endforeach
                                 </tbody>

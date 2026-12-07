@@ -58,11 +58,11 @@ The following routes are declared in `routes/web.php` inside the `auth` and `ver
 | `POST /operations/recommendations/{recommendation}/approve` | `operations.recommendations.approve` | `MobilizationRecommendationController@approve` | Records an aggregate recommendation review through the staffing service. |
 | `POST /operations/recommendations/{recommendation}/decline` | `operations.recommendations.decline` | `MobilizationRecommendationController@decline` | Records a decline through the staffing service. |
 | Department routes | `departments.*` | `DepartmentController` | Signed-in users can view the list; create/store/edit/update/delete require the `superadmin` middleware. `show()` is retained but empty. |
-| `GET /departments/{department}/activities` | `activities.index` | `WorkloadActivityController@index` | Signed-in users can view a department's workload profile. The add form is shown only to Super Admin. |
-| `POST /departments/{department}/activities` | `activities.store` | `WorkloadActivityController@store` | Super Admin-only; validates and creates an activity through the department relationship. |
-| `GET /departments/{department}/activities/{activity}/edit` | `activities.edit` | `WorkloadActivityController@edit` | Super Admin-only; loads the edit form. |
-| `PUT /departments/{department}/activities/{activity}` | `activities.update` | `WorkloadActivityController@update` | Super Admin-only; validates and updates the activity. |
-| `DELETE /departments/{department}/activities/{activity}` | `activities.destroy` | `WorkloadActivityController@destroy` | Super Admin-only; deletes the activity. |
+| `GET /departments/{department}/activities` | `activities.index` | `WorkloadActivityController@index` | Signed-in users can view the workload profile and see activity controls. |
+| `POST /departments/{department}/activities` | `activities.store` | `WorkloadActivityController@store` | Any signed-in user can validate and create an activity through the existing department relationship. |
+| `GET /departments/{department}/activities/{activity}/edit` | `activities.edit` | `WorkloadActivityController@edit` | Any signed-in user can load the edit form. |
+| `PUT /departments/{department}/activities/{activity}` | `activities.update` | `WorkloadActivityController@update` | Any signed-in user can validate and update the activity. |
+| `DELETE /departments/{department}/activities/{activity}` | `activities.destroy` | `WorkloadActivityController@destroy` | Any signed-in user can delete the activity. |
 | `GET /report` | `report.generate` | `ReportController@generate` | Calculates annual WISN, renders the PDF Blade template with DomPDF, and downloads a facility report. |
 | `GET /help` | `help` | `HelpController@index` | Renders static methodology help. |
 | `GET /profile` | `profile.edit` | `ProfileController@edit` | Displays the signed-in user's profile, password, and account-deletion sections. |
@@ -93,7 +93,7 @@ There is **no separate administrator profile page or separate Admin Profile cont
 
 ### Department fields and where their choices come from
 
-The department create/edit forms are `resources/views/departments/create.blade.php` and `edit.blade.php`. `DepartmentController@create` and `@edit` pass the operational classification choices into those views. The seeded baseline is Intensive Care Unit (ICU), Emergency Department, General Medical Ward, and Surgical Ward. Signed-in users can view departments and workload profiles, but department create/update/delete and workload activity create/update/delete routes require `is_super_admin`; the Blade views also hide those controls from other users.
+The department create/edit forms are `resources/views/departments/create.blade.php` and `edit.blade.php`. `DepartmentController@create` and `@edit` pass the operational classification choices into those views. The seeded baseline is Intensive Care Unit (ICU), Emergency Department, General Medical Ward, and Surgical Ward. Signed-in users can view departments and workload profiles and can create, edit, update, and delete activities in existing departments. Only department create/edit/update/delete actions require `is_super_admin`; the Blade views hide department-mutation controls from other users while leaving activity controls available.
 
 | Form item | Current source and meaning |
 |---|---|
@@ -131,7 +131,7 @@ POST /departments
   → departments.index redirect
 ```
 
-Department routes are registered explicitly: index and show are readable, while create/store/edit/update/delete are protected by the `superadmin` middleware. Workload-activity reads are available to signed-in users; activity mutations use the same Super Admin gate. Deleting a department with operational snapshots is blocked by the controller to protect history; otherwise the database relationship cascades deletion to workload activities. Operational tables also use restrictive department foreign keys.
+Department routes are registered explicitly: index and show are readable, while create/store/edit/update/delete are protected by the `superadmin` middleware. Workload-activity reads and all activity mutations are available to signed-in users; activity routes do not use the Super Admin gate. Deleting a department with operational snapshots is blocked by the controller to protect history; otherwise the database relationship cascades deletion to workload activities. Operational tables also use restrictive department foreign keys.
 
 ### Workload activities
 
@@ -240,7 +240,7 @@ There is one profile flow for every signed-in account:
 - Password form → `PUT /password` → Breeze `PasswordController`.
 - Delete account form → `DELETE /profile` → `ProfileController@destroy`; current password is required, then the session is logged out/invalidated and the user is deleted.
 
-`users.is_admin` is the regular Admin flag used for operational staffing-standard configuration. `users.is_super_admin` is the higher-privilege flag used for department and workload-activity mutations; Super Admin also inherits the regular Admin middleware check. `EnsureUserIsAdmin` and `EnsureUserIsSuperAdmin` are registered as `admin` and `superadmin` middleware aliases. `AdminUserSeeder` provisions `superadmin@wisn.org` as Super Admin and `admin@wisn.org` as regular Admin. Registration cannot set either role flag, and there is no UI for changing roles.
+`users.is_admin` is the regular Admin flag used for operational staffing-standard configuration. `users.is_super_admin` is the higher-privilege flag used for department create/edit/update/delete; activity CRUD in existing departments is available to any signed-in user. Super Admin also inherits the regular Admin middleware check. `EnsureUserIsAdmin` and `EnsureUserIsSuperAdmin` are registered as `admin` and `superadmin` middleware aliases. `AdminUserSeeder` provisions `superadmin@wisn.org` as Super Admin and `admin@wisn.org` as regular Admin. Registration cannot set either role flag, and there is no UI for changing roles.
 
 ## 10. Database migrations, seeders, and data lifecycle
 
@@ -270,7 +270,7 @@ Foreign keys preserve operational audit history by restricting deletion of a dep
 
 ## 12. Tests and known boundaries
 
-Relevant tests are `tests/Feature/DepartmentAccessTest.php`, `tests/Feature/OperationalStaffingTest.php`, and `tests/Unit/WisnCalculatorServiceTest.php`. Department access tests verify seeded roles and baseline units, Admin read-only behavior, and Super Admin CRUD. Operational feature tests cover configured standards, handover inputs, census-only midnight, outpatient exclusion, recommendation review/freshness/superseding, and protecting departments with history. The unit regression test exercises annual WISN calculations. Use a disposable test database; do not use a real operational database with `migrate:fresh` or the destructive demo seeder.
+Relevant tests are `tests/Feature/DepartmentAccessTest.php`, `tests/Feature/OperationalStaffingTest.php`, and `tests/Unit/WisnCalculatorServiceTest.php`. Department access tests verify seeded roles and baseline units, Super Admin-only department CRUD, and full activity CRUD for both regular Admins and other signed-in users. Operational feature tests cover configured standards, handover inputs, census-only midnight, outpatient exclusion, recommendation review/freshness/superseding, and protecting departments with history. The unit regression test exercises annual WISN calculations. Use a disposable test database; do not use a real operational database with `migrate:fresh` or the destructive demo seeder.
 
 Current system boundaries:
 

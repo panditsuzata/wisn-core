@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Department;
 use App\Models\User;
+use App\Models\WorkloadActivity;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\AdminUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,7 +45,7 @@ class DepartmentAccessTest extends TestCase
         $this->assertSame(1, User::query()->where('is_super_admin', true)->count());
     }
 
-    public function test_regular_admin_can_view_department_data_but_cannot_mutate_departments_or_activities(): void
+    public function test_regular_admin_can_manage_activities_but_cannot_mutate_departments(): void
     {
         $admin = User::factory()->create();
         $admin->forceFill(['is_admin' => true, 'is_super_admin' => false])->save();
@@ -75,41 +76,20 @@ class DepartmentAccessTest extends TestCase
             ->assertDontSee('Edit')
             ->assertDontSee('Delete');
 
-        $this->actingAs($admin)
-            ->get(route('activities.index', $department))
-            ->assertOk()
-            ->assertSee($activity->activity_name)
-            ->assertSee('read-only')
-            ->assertDontSee('Add New Activity')
-            ->assertDontSee('Save Activity')
-            ->assertDontSee('Delete');
-
         $departmentPayload = $this->departmentPayload();
-        $activityPayload = [
-            'activity_name' => 'Medication round',
-            'activity_type' => 'health_service',
-            'time_standard_hours' => 0.25,
-            'annual_volume' => 100,
-        ];
-
         $this->actingAs($admin)->get(route('departments.create'))->assertForbidden();
         $this->actingAs($admin)->post(route('departments.store'), $departmentPayload)->assertForbidden();
         $this->actingAs($admin)->get(route('departments.edit', $department))->assertForbidden();
         $this->actingAs($admin)->put(route('departments.update', $department), $departmentPayload)->assertForbidden();
         $this->actingAs($admin)->delete(route('departments.destroy', $department))->assertForbidden();
 
-        $this->actingAs($admin)->post(route('activities.store', $department), $activityPayload)->assertForbidden();
-        $this->actingAs($admin)->get(route('activities.edit', [$department, $activity]))->assertForbidden();
-        $this->actingAs($admin)->put(route('activities.update', [$department, $activity]), $activityPayload)->assertForbidden();
-        $this->actingAs($admin)->delete(route('activities.destroy', [$department, $activity]))->assertForbidden();
-
+        $this->assertCanManageActivities($admin, $department, $activity);
         $this->assertDatabaseCount('departments', 1);
         $this->assertDatabaseCount('workload_activities', 1);
         $this->assertDatabaseHas('departments', ['id' => $department->id, 'name' => 'General Medical Ward']);
-        $this->assertDatabaseHas('workload_activities', ['id' => $activity->id, 'activity_name' => 'Nursing assessment']);
     }
 
-    public function test_regular_user_can_read_but_cannot_manage_departments_or_activities(): void
+    public function test_regular_user_can_manage_activities_but_cannot_manage_departments(): void
     {
         $user = User::factory()->create();
         $this->assertFalse($user->is_admin);
@@ -141,38 +121,17 @@ class DepartmentAccessTest extends TestCase
             ->assertDontSee('Edit')
             ->assertDontSee('Delete');
 
-        $this->actingAs($user)
-            ->get(route('activities.index', $department))
-            ->assertOk()
-            ->assertSee($activity->activity_name)
-            ->assertSee('read-only')
-            ->assertDontSee('Add New Activity')
-            ->assertDontSee('Save Activity')
-            ->assertDontSee('Delete');
-
         $departmentPayload = $this->departmentPayload();
-        $activityPayload = [
-            'activity_name' => 'Medication round',
-            'activity_type' => 'health_service',
-            'time_standard_hours' => 0.25,
-            'annual_volume' => 100,
-        ];
-
         $this->actingAs($user)->get(route('departments.create'))->assertForbidden();
         $this->actingAs($user)->post(route('departments.store'), $departmentPayload)->assertForbidden();
         $this->actingAs($user)->get(route('departments.edit', $department))->assertForbidden();
         $this->actingAs($user)->put(route('departments.update', $department), $departmentPayload)->assertForbidden();
         $this->actingAs($user)->delete(route('departments.destroy', $department))->assertForbidden();
 
-        $this->actingAs($user)->post(route('activities.store', $department), $activityPayload)->assertForbidden();
-        $this->actingAs($user)->get(route('activities.edit', [$department, $activity]))->assertForbidden();
-        $this->actingAs($user)->put(route('activities.update', [$department, $activity]), $activityPayload)->assertForbidden();
-        $this->actingAs($user)->delete(route('activities.destroy', [$department, $activity]))->assertForbidden();
-
+        $this->assertCanManageActivities($user, $department, $activity);
         $this->assertDatabaseCount('departments', 1);
         $this->assertDatabaseCount('workload_activities', 1);
         $this->assertDatabaseHas('departments', ['id' => $department->id, 'name' => 'General Medical Ward']);
-        $this->assertDatabaseHas('workload_activities', ['id' => $activity->id, 'activity_name' => 'Nursing assessment']);
     }
 
     public function test_super_admin_can_manage_departments_and_their_workload_activities(): void
@@ -284,6 +243,59 @@ class DepartmentAccessTest extends TestCase
             'email' => 'admin@wisn.org',
             'is_admin' => true,
             'is_super_admin' => false,
+        ]);
+    }
+
+    private function assertCanManageActivities(User $user, Department $department, WorkloadActivity $existingActivity): void
+    {
+        $this->actingAs($user)
+            ->get(route('activities.index', $department))
+            ->assertOk()
+            ->assertSee($existingActivity->activity_name)
+            ->assertSee('Add New Activity')
+            ->assertSee('Save Activity')
+            ->assertSee('Edit')
+            ->assertSee('Delete')
+            ->assertDontSee('read-only');
+
+        $this->actingAs($user)
+            ->post(route('activities.store', $department), [
+                'activity_name' => 'Medication round',
+                'activity_type' => 'health_service',
+                'time_standard_hours' => 0.25,
+                'annual_volume' => 100,
+            ])
+            ->assertRedirect(route('activities.index', $department->id));
+
+        $newActivity = $department->activities()
+            ->where('activity_name', 'Medication round')
+            ->firstOrFail();
+        $this->actingAs($user)
+            ->get(route('activities.edit', [$department, $newActivity]))
+            ->assertOk();
+
+        $this->actingAs($user)
+            ->put(route('activities.update', [$department, $newActivity]), [
+                'activity_name' => 'Updated medication round',
+                'activity_type' => 'health_service',
+                'time_standard_hours' => 0.5,
+                'annual_volume' => 150,
+            ])
+            ->assertRedirect(route('activities.index', $department->id));
+
+        $this->assertDatabaseHas('workload_activities', [
+            'id' => $newActivity->id,
+            'activity_name' => 'Updated medication round',
+        ]);
+
+        $this->actingAs($user)
+            ->delete(route('activities.destroy', [$department, $newActivity]))
+            ->assertRedirect(route('activities.index', $department->id));
+
+        $this->assertDatabaseMissing('workload_activities', ['id' => $newActivity->id]);
+        $this->assertDatabaseHas('workload_activities', [
+            'id' => $existingActivity->id,
+            'activity_name' => $existingActivity->activity_name,
         ]);
     }
 

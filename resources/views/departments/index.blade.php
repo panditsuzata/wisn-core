@@ -13,7 +13,7 @@
                     @if($canManageDepartments)
                         Manage annual WISN departments and classify inpatient units for Operations
                     @else
-                        Departments and workload profiles are read-only. Contact the Super Admin for changes.
+                        Department records are managed by the Super Admin. You can manage activities for existing departments.
                     @endif
                 </p>
             </div>
