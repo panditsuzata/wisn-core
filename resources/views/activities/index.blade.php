@@ -1,9 +1,10 @@
 <x-app-layout>
+    @php($canManageDepartmentData = auth()->user()->isSuperAdmin())
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-                <h2 class="font-bold text-xl text-gray-800">Manage Activities</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Workload components for <span class="text-blue-600 font-medium">{{ $department->name }}</span></p>
+                <h2 class="font-bold text-xl text-gray-800">{{ $canManageDepartmentData ? 'Manage Activities' : 'Workload Activities' }}</h2>
+                <p class="text-sm text-gray-500 mt-0.5">Workload components for <span class="text-teal-600 font-medium">{{ $department->name }}</span></p>
             </div>
             <a href="{{ route('departments.index') }}" class="text-gray-500 hover:text-gray-700 font-medium text-sm inline-flex items-center gap-1 transition">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -43,8 +44,8 @@
                     <span class="sm:hidden">Step 2</span>
                 </div>
             @else
-                <div class="flex items-center gap-2 text-blue-600 font-semibold whitespace-nowrap">
-                    <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm shadow-blue-200">2</span>
+                <div class="flex items-center gap-2 text-teal-600 font-semibold whitespace-nowrap">
+                    <span class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">2</span>
                     <span class="hidden sm:inline">Add Health Service</span>
                     <span class="sm:hidden">Step 2</span>
                 </div>
@@ -61,8 +62,8 @@
                     <span class="sm:hidden">Step 3</span>
                 </div>
             @elseif($hasHealthService)
-                <div class="flex items-center gap-2 text-blue-600 font-semibold whitespace-nowrap">
-                    <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm shadow-blue-200">3</span>
+                <div class="flex items-center gap-2 text-teal-600 font-semibold whitespace-nowrap">
+                    <span class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">3</span>
                     <span class="hidden sm:inline">Add Support</span>
                     <span class="sm:hidden">Step 3</span>
                 </div>
@@ -77,8 +78,8 @@
 
             {{-- Step 4: View Results --}}
             @if($hasHealthService && $hasSupport)
-                <div class="flex items-center gap-2 text-blue-600 font-semibold whitespace-nowrap">
-                    <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow-sm shadow-blue-200">4</span>
+                <div class="flex items-center gap-2 text-teal-600 font-semibold whitespace-nowrap">
+                    <span class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold shadow-sm">4</span>
                     <a href="{{ route('dashboard') }}" class="hover:underline inline-flex items-center gap-1">
                         <span class="hidden sm:inline">View Results</span>
                         <span class="sm:hidden">Step 4</span>
@@ -96,15 +97,24 @@
         </div>
     </div>
 
+    @unless($canManageDepartmentData)
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 pt-5">
+            <div class="rounded-lg border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700">
+                This workload profile is read-only. Department and activity changes are managed by the Super Admin.
+            </div>
+        </div>
+    @endunless
+
     <div class="py-6 max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
+            @if($canManageDepartmentData)
             {{-- ADD ACTIVITY FORM --}}
             <div class="lg:col-span-1">
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                         <h3 class="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                            <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <svg class="w-4 h-4 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                             </svg>
                             Add New Activity
@@ -126,7 +136,7 @@
                                     Activity Name <span class="text-red-400">*</span>
                                 </label>
                                 <input type="text" name="activity_name" value="{{ old('activity_name') }}" required
-                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm"
                                     placeholder="e.g., Medication administration">
                             </div>
 
@@ -135,7 +145,7 @@
                                     Activity Type <span class="text-red-400">*</span>
                                 </label>
                                 <select name="activity_type" id="activity_type" required
-                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm">
                                     <option value="health_service" {{ old('activity_type') == 'health_service' ? 'selected' : '' }}>Health Service (Direct Care)</option>
                                     <option value="support" {{ old('activity_type') == 'support' ? 'selected' : '' }}>Support (Admin / Handover)</option>
                                     <option value="additional" {{ old('activity_type') == 'additional' ? 'selected' : '' }}>Additional (Teaching / Cross-dept)</option>
@@ -148,7 +158,7 @@
                                 </label>
                                 <input type="number" step="0.01" name="time_standard_hours"
                                     value="{{ old('time_standard_hours') }}" required
-                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm"
                                     placeholder="e.g., 0.5 for 30 mins">
                                 <p class="text-xs text-gray-400 mt-1">Duration of one occurrence in hours</p>
                             </div>
@@ -158,12 +168,12 @@
                                     Annual Volume
                                 </label>
                                 <input type="number" name="annual_volume" value="{{ old('annual_volume') }}"
-                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                                    class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm"
                                     placeholder="e.g., 8760">
                                 <p class="text-xs text-gray-400 mt-1">Required for Health Service &amp; Additional types</p>
                             </div>
 
-                            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm text-sm transition-all">
+                            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm text-sm transition-all">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                 </svg>
@@ -183,7 +193,7 @@
                     </p>
                     <div class="space-y-2.5">
                         <div class="flex items-start gap-2">
-                            <span class="mt-0.5 w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></span>
+                            <span class="mt-0.5 w-2 h-2 rounded-full bg-teal-500 flex-shrink-0"></span>
                             <p class="text-xs text-gray-600"><strong class="text-gray-800">Health Service:</strong> Direct patient care with annual volume (e.g., medication administration)</p>
                         </div>
                         <div class="flex items-start gap-2">
@@ -191,15 +201,17 @@
                             <p class="text-xs text-gray-600"><strong class="text-gray-800">Support:</strong> Recurring shift duties, no volume needed (e.g., handover, documentation)</p>
                         </div>
                         <div class="flex items-start gap-2">
-                            <span class="mt-0.5 w-2 h-2 rounded-full bg-purple-500 flex-shrink-0"></span>
+                            <span class="mt-0.5 w-2 h-2 rounded-full bg-slate-500 flex-shrink-0"></span>
                             <p class="text-xs text-gray-600"><strong class="text-gray-800">Additional:</strong> Cross-dept duties with volume (e.g., teaching junior nurses)</p>
                         </div>
                     </div>
                 </div>
             </div>
 
+            @endif
+
             {{-- ACTIVITY LIST --}}
-            <div class="lg:col-span-2">
+            <div class="{{ $canManageDepartmentData ? 'lg:col-span-2' : 'lg:col-span-3' }}">
                 @if (session('success'))
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4 flex items-center gap-3">
                         <div class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -230,7 +242,7 @@
                                 </svg>
                             </div>
                             <h4 class="text-sm font-semibold text-gray-700 mb-1">No activities yet</h4>
-                            <p class="text-xs text-gray-400">Use the form on the left to add your first workload activity.</p>
+                            <p class="text-xs text-gray-400">{{ $canManageDepartmentData ? 'Use the form on the left to add the first workload activity.' : 'The Super Admin has not configured workload activities for this department yet.' }}</p>
                         </div>
                     @else
                         <div class="overflow-x-auto">
@@ -241,19 +253,21 @@
                                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Type</th>
                                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Time (Hrs)</th>
                                         <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Volume</th>
-                                        <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                                        @if($canManageDepartmentData)
+                                            <th class="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                                        @endif
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-50">
                                     @foreach ($activities as $activity)
-                                    <tr class="hover:bg-blue-50/30 transition-colors">
+                                    <tr class="hover:bg-stone-50 transition-colors">
                                         <td class="px-5 py-3.5">
                                             <span class="text-sm font-medium text-gray-900">{{ $activity->activity_name }}</span>
                                         </td>
                                         <td class="px-5 py-3.5">
                                             @if($activity->activity_type === 'health_service')
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-100">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
                                                     Health Service
                                                 </span>
                                             @elseif($activity->activity_type === 'support')
@@ -262,18 +276,19 @@
                                                     Support
                                                 </span>
                                             @else
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-purple-50 text-purple-700 border border-purple-100">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-100">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
                                                     Additional
                                                 </span>
                                             @endif
                                         </td>
                                         <td class="px-5 py-3.5 text-sm font-semibold text-gray-700 font-mono">{{ $activity->time_standard_hours }}</td>
                                         <td class="px-5 py-3.5 text-sm text-gray-500 font-mono">{{ $activity->annual_volume ?? '—' }}</td>
+                                        @if($canManageDepartmentData)
                                         <td class="px-5 py-3.5">
                                             <div class="flex items-center gap-2">
                                                 <a href="{{ route('activities.edit', [$department->id, $activity->id]) }}"
-                                                    class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-blue-600 font-medium transition-colors">
+                                                    class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-teal-600 font-medium transition-colors">
                                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
                                                     </svg>
@@ -293,6 +308,7 @@
                                                 </form>
                                             </div>
                                         </td>
+                                        @endif
                                     </tr>
                                     @endforeach
                                 </tbody>

@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
                 <h2 class="font-bold text-xl text-gray-800">Edit Department</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Update <span class="text-blue-600 font-medium">{{ $department->name }}</span> staffing parameters</p>
+                <p class="text-sm text-gray-500 mt-0.5">Update <span class="text-teal-600 font-medium">{{ $department->name }}</span> staffing parameters</p>
             </div>
             <a href="{{ route('departments.index') }}" class="text-gray-500 hover:text-gray-700 font-medium text-sm inline-flex items-center gap-1 transition">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -42,7 +42,7 @@
                         <!-- Basic Info Section -->
                         <div>
                             <h3 class="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                                <span class="w-6 h-6 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-xs font-bold">1</span>
+                                <span class="w-6 h-6 bg-teal-100 text-teal-600 rounded-lg flex items-center justify-center text-xs font-bold">1</span>
                                 Department Information
                             </h3>
                             <div class="space-y-4 ml-8">
@@ -51,7 +51,7 @@
                                         Department Name <span class="text-red-400">*</span>
                                     </label>
                                     <input type="text" name="name" id="name" value="{{ old('name', $department->name) }}" required
-                                        class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                                        class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm"
                                         placeholder="e.g., Intensive Care Unit (ICU)">
                                 </div>
 
@@ -61,7 +61,7 @@
                                             Department Type <span class="text-red-400">*</span>
                                         </label>
                                         <select name="type" id="type" required
-                                            class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                                            class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm">
                                             <option value="" disabled>Select type...</option>
                                             @foreach(['Inpatient - Standard','Inpatient - High Acuity','Outpatient','Emergency','Surgical/OT'] as $opt)
                                                 <option value="{{ $opt }}" {{ old('type', $department->type) === $opt ? 'selected' : '' }}>{{ $opt }}</option>
@@ -73,7 +73,7 @@
                                             Operations Unit Classification <span class="text-red-400">*</span>
                                         </label>
                                         <select name="operational_unit_type" id="operational_unit_type" required
-                                            class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                                            class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm">
                                             @foreach($operationalUnitTypes as $value => $label)
                                                 <option value="{{ $value }}" {{ old('operational_unit_type', $department->operational_unit_type) === $value ? 'selected' : '' }}>{{ $label }}</option>
                                             @endforeach
@@ -85,7 +85,7 @@
                                             Current Staff Headcount (WISN) <span class="text-red-400">*</span>
                                         </label>
                                         <input type="number" name="current_staff" id="current_staff" value="{{ old('current_staff', $department->current_staff) }}" min="0" required
-                                            class="w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+                                            class="w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm"
                                             placeholder="e.g., 12">
                                         <p class="mt-1 text-xs text-gray-500">Planning headcount used by annual WISN; it is not the number actually on duty at a handover.</p>
                                     </div>
@@ -96,21 +96,21 @@
                         <!-- AWT Breakdown Section -->
                         <div>
                             <h3 class="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                                <span class="w-6 h-6 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-xs font-bold">2</span>
+                                <span class="w-6 h-6 bg-teal-100 text-teal-600 rounded-lg flex items-center justify-center text-xs font-bold">2</span>
                                 Available Working Time (AWT)
                             </h3>
                             <div class="ml-8">
-                                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+                                <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 mb-4">
                                     <div class="flex items-start gap-3">
-                                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-                                            <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <div class="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                                            <svg class="w-4 h-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
                                             </svg>
                                         </div>
                                         <div>
-                                            <p class="text-sm font-semibold text-blue-800">AWT Formula</p>
-                                            <p class="text-xs text-blue-600 mt-1 font-mono">AWT = (Working Days − Holidays − Leave − Sick − Training) × Hours/Day</p>
-                                            <p class="text-xs text-blue-500 mt-1">Defaults follow Nepal Government Health Service standards (AWT ≈ 1,696 hrs/year).</p>
+                                            <p class="text-sm font-semibold text-teal-800">AWT Formula</p>
+                                            <p class="text-xs text-teal-600 mt-1 font-mono">AWT = (Working Days − Holidays − Leave − Sick − Training) × Hours/Day</p>
+                                            <p class="text-xs text-teal-500 mt-1">Defaults follow Nepal Government Health Service standards (AWT ≈ 1,696 hrs/year).</p>
                                         </div>
                                     </div>
                                 </div>
@@ -143,7 +143,7 @@
                                             <input type="number" name="{{ $field }}"
                                                 value="{{ old($field, $department->$field) }}"
                                                 min="{{ $min }}" max="{{ $max }}" required
-                                                class="awt-field w-full rounded-lg border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm pr-12"
+                                                class="awt-field w-full rounded-lg border-gray-200 shadow-sm focus:border-teal-500 focus:ring-teal-500 text-sm pr-12"
                                                 placeholder="{{ $placeholder }}">
                                             <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-gray-400">{{ $unit }}</span>
                                         </div>
@@ -156,7 +156,7 @@
                         <!-- Actions -->
                         <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
                             <a href="{{ route('departments.index') }}" class="text-gray-600 hover:text-gray-900 font-medium text-sm px-4 py-2 rounded-lg hover:bg-gray-50 transition">Cancel</a>
-                            <button type="submit" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-2.5 px-6 rounded-lg shadow-sm text-sm transition-all">
+                            <button type="submit" class="inline-flex items-center gap-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2.5 px-6 rounded-lg shadow-sm text-sm transition-all">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                 </svg>

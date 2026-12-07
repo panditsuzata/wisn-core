@@ -18,13 +18,13 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="font-sans text-gray-900 antialiased bg-gray-50">
+    <body class="font-sans text-gray-900 antialiased bg-stone-50">
         <div class="min-h-screen">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
             @if (isset($header))
-                <header class="bg-white shadow-sm border-b border-gray-100">
+                <header class="bg-white border-b border-stone-200">
                     <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>

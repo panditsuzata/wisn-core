@@ -6,11 +6,11 @@
                 <p class="mt-1 text-sm text-gray-500">Point-in-time nursing-unit coverage. Annual WISN planning remains separate.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                @if(auth()->user()->is_admin)
-                    <a href="{{ route('operations.standards.index') }}" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100">Configure target ratios</a>
+                @if(auth()->user()->is_admin || auth()->user()->isSuperAdmin())
+                    <a href="{{ route('operations.standards.index') }}" class="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-100">Configure target ratios</a>
                 @endif
-                <a href="{{ route('departments.index') }}" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Manage units</a>
-                <a href="{{ route('dashboard') }}" class="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800">Annual WISN</a>
+                <a href="{{ route('departments.index') }}" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">{{ auth()->user()->isSuperAdmin() ? 'Manage units' : 'View departments' }}</a>
+                <a href="{{ route('dashboard') }}" class="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800">Annual WISN</a>
             </div>
         </div>
     </x-slot>
@@ -32,10 +32,10 @@
                 </div>
             @endif
 
-            <div class="rounded-2xl border border-sky-200 bg-sky-50 p-4 sm:p-5">
+            <div class="rounded-2xl border border-teal-200 bg-teal-50 p-4 sm:p-5">
                 <div class="flex gap-3">
-                    <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700" aria-hidden="true">i</div>
-                    <div class="space-y-1 text-sm text-sky-950">
+                    <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800" aria-hidden="true">i</div>
+                    <div class="space-y-1 text-sm text-teal-950">
                         <p class="font-semibold">Record observed counts at three fixed times: 12:00 AM, 7:00 AM, and 7:00 PM.</p>
                         <p>Enter the patient census actually observed at that handover; this version does not infer census from admissions, discharges, or transfers. At 7 AM and 7 PM, also enter nurses who actually came on duty. Midnight records census only.</p>
                         <p>Operations is manual entry, not a live EHR or staff roster. Do not enter patient names. Emergency includes admitted or observation-bed patients only; walk-in visits and OPD are excluded. No staffing requirement is calculated until an approved, effective unit-and-shift target is configured.</p>
@@ -48,7 +48,7 @@
                     <input type="hidden" name="shift" value="{{ $selectedShift }}">
                     <div>
                         <label for="date" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">Daily census date</label>
-                        <input type="date" id="date" name="date" value="{{ $selectedDate }}" max="{{ $today }}" required class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <input type="date" id="date" name="date" value="{{ $selectedDate }}" max="{{ $today }}" required class="rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                     </div>
                     <button type="submit" class="rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800">Open day</button>
                 </form>
@@ -58,7 +58,7 @@
                         <a href="{{ route('operations.index', ['date' => $nextDate, 'shift' => $selectedShift]) }}" class="rounded-lg border border-gray-200 px-3 py-2 font-medium text-gray-700 hover:bg-gray-50">Next day →</a>
                     @endif
                     @if($selectedDate !== $today)
-                        <a href="{{ route('operations.index', ['date' => $today, 'shift' => $selectedShift]) }}" class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 font-semibold text-blue-700 hover:bg-blue-100">Today</a>
+                        <a href="{{ route('operations.index', ['date' => $today, 'shift' => $selectedShift]) }}" class="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 font-semibold text-teal-700 hover:bg-teal-100">Today</a>
                     @endif
                 </div>
             </div>
@@ -71,10 +71,10 @@
                         $shiftPatients = $shiftCounts->sum('patient_count');
                         $active = $selectedShift === $shiftCode;
                     @endphp
-                    <a href="{{ route('operations.index', ['date' => $selectedDate, 'shift' => $shiftCode]) }}" class="rounded-2xl border p-4 transition {{ $active ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-100' : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50' }}">
+                    <a href="{{ route('operations.index', ['date' => $selectedDate, 'shift' => $shiftCode]) }}" class="rounded-2xl border p-4 transition {{ $active ? 'border-teal-500 bg-teal-50 ring-2 ring-teal-100' : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50' }}">
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="text-xs font-bold uppercase tracking-wide {{ $active ? 'text-blue-700' : 'text-gray-500' }}">{{ $shiftLabel }}</p>
+                                <p class="text-xs font-bold uppercase tracking-wide {{ $active ? 'text-teal-700' : 'text-gray-500' }}">{{ $shiftLabel }}</p>
                                 <p class="mt-2 text-2xl font-bold text-gray-900">{{ $shiftRound ? number_format($shiftPatients) : '—' }} <span class="text-sm font-medium text-gray-500">patients</span></p>
                             </div>
                             @if($shiftRound)
@@ -125,7 +125,7 @@
                 <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                     <p class="font-semibold">{{ $missingStandards->count() }} unit(s) have no approved {{ $selectedShift }} target for this date.</p>
                     <p class="mt-1">Census and on-duty counts can still be saved, but no required-nurse estimate or mobilization suggestion will be made for those units.
-                        @if(auth()->user()->is_admin)
+                        @if(auth()->user()->is_admin || auth()->user()->isSuperAdmin())
                             <a class="font-semibold underline" href="{{ route('operations.standards.index') }}">Configure a source-backed target</a> after local approval.
                         @endif
                     </p>
@@ -148,8 +148,10 @@
                 @if($departments->isEmpty())
                     <div class="p-8 text-center">
                         <h4 class="font-semibold text-gray-900">No inpatient nursing units configured</h4>
-                        <p class="mt-1 text-sm text-gray-500">Add General Ward, ICU, PICU, Surgical Ward, Emergency admitted/observation beds, or another inpatient unit first.</p>
-                        <a href="{{ route('departments.create') }}" class="mt-4 inline-flex rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Add a nursing unit</a>
+                        <p class="mt-1 text-sm text-gray-500">{{ auth()->user()->isSuperAdmin() ? 'Configure the inpatient nursing units before Operations entries can be recorded.' : 'The Super Admin must configure the inpatient nursing units before Operations entries can be recorded.' }}</p>
+                        @if(auth()->user()->isSuperAdmin())
+                            <a href="{{ route('departments.create') }}" class="mt-4 inline-flex rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900">Add a nursing unit</a>
+                        @endif
                     </div>
                 @else
                     <form action="{{ route('operations.snapshots.store') }}" method="POST">
@@ -182,17 +184,17 @@
                                             <td class="px-5 py-4">
                                                 <p class="font-semibold text-gray-900">{{ $department->name }}</p>
                                                 <p class="mt-1 text-xs text-gray-500">{{ $unitTypeLabel }}</p>
-                                                <input type="text" name="departments[{{ $department->id }}][notes]" value="{{ old('departments.'.$department->id.'.notes', $existing?->notes) }}" maxlength="1000" placeholder="Optional unit note" class="mt-2 w-full max-w-xs rounded-md border-gray-200 text-xs shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                                <input type="text" name="departments[{{ $department->id }}][notes]" value="{{ old('departments.'.$department->id.'.notes', $existing?->notes) }}" maxlength="1000" placeholder="Optional unit note" class="mt-2 w-full max-w-xs rounded-md border-gray-200 text-xs shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                             </td>
                                             <td class="px-5 py-4">
                                                 <label class="sr-only" for="patients-{{ $department->id }}">Observed patient count for {{ $department->name }}</label>
-                                                <input id="patients-{{ $department->id }}" type="number" name="departments[{{ $department->id }}][patient_count]" min="0" max="100000" required value="{{ old('departments.'.$department->id.'.patient_count', $existing?->patient_count) }}" class="w-32 rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                                <input id="patients-{{ $department->id }}" type="number" name="departments[{{ $department->id }}][patient_count]" min="0" max="100000" required value="{{ old('departments.'.$department->id.'.patient_count', $existing?->patient_count) }}" class="w-32 rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                                 <p class="mt-1 text-xs text-gray-500">Patients physically admitted / in beds at handover</p>
                                             </td>
                                             @if($selectedShift !== 'midnight')
                                                 <td class="px-5 py-4">
                                                     <label class="sr-only" for="nurses-{{ $department->id }}">Nurses actually on duty in {{ $department->name }}</label>
-                                                    <input id="nurses-{{ $department->id }}" type="number" name="departments[{{ $department->id }}][on_duty_staff]" min="0" max="65535" required value="{{ old('departments.'.$department->id.'.on_duty_staff', $existing?->on_duty_staff) }}" class="w-32 rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                                    <input id="nurses-{{ $department->id }}" type="number" name="departments[{{ $department->id }}][on_duty_staff]" min="0" max="65535" required value="{{ old('departments.'.$department->id.'.on_duty_staff', $existing?->on_duty_staff) }}" class="w-32 rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                                     <p class="mt-1 text-xs text-gray-500">People who came on duty, not annual headcount</p>
                                                 </td>
                                                 <td class="px-5 py-4">
@@ -235,11 +237,11 @@
                         <div class="space-y-3 border-t border-gray-100 bg-gray-50 px-5 py-4 sm:px-6">
                             <div>
                                 <label for="round_notes" class="mb-1 block text-sm font-semibold text-gray-700">Handover note <span class="font-normal text-gray-400">(optional)</span></label>
-                                <textarea id="round_notes" name="round_notes" rows="2" maxlength="2000" placeholder="Record a brief unit-level note; do not include patient-identifying information." class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">{{ old('round_notes', $selectedRound?->notes) }}</textarea>
+                                <textarea id="round_notes" name="round_notes" rows="2" maxlength="2000" placeholder="Record a brief unit-level note; do not include patient-identifying information." class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">{{ old('round_notes', $selectedRound?->notes) }}</textarea>
                             </div>
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <p class="max-w-3xl text-xs text-gray-500">Saving a correction creates a new version of this date and handover. Older versions remain in the audit history; only the newest version is shown in the daily table.</p>
-                                <button type="submit" class="shrink-0 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-800">Save observed {{ $selectedShift === 'midnight' ? 'midnight census' : 'handover census & staffing' }}</button>
+                                <button type="submit" class="shrink-0 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800">Save observed {{ $selectedShift === 'midnight' ? 'midnight census' : 'handover census & staffing' }}</button>
                             </div>
                         </div>
                     </form>

@@ -18,7 +18,7 @@
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
             <!-- Hero intro -->
-            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg shadow-blue-500/15">
+            <div class="bg-teal-800 rounded-2xl p-6 sm:p-8 text-white shadow-sm">
                 <div class="flex items-start gap-4">
                     <div class="w-12 h-12 bg-white/15 rounded-xl flex items-center justify-center flex-shrink-0">
                         <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -27,7 +27,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-bold mb-2">What is WISN?</h3>
-                        <p class="text-sm text-blue-100 leading-relaxed">
+                        <p class="text-sm text-teal-100 leading-relaxed">
                             The <strong class="text-white">Workload Indicators of Staffing Need (WISN)</strong> methodology was developed by the World Health Organization (WHO)
                             to provide an evidence-based approach to calculating nursing and health workforce requirements.
                             Unlike population-to-staff ratios, WISN grounds calculations in the <em>actual workload</em> performed by health workers.
@@ -40,7 +40,7 @@
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                     <h3 class="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
                         </svg>
                         The 4-Step Process in This Tool
@@ -48,22 +48,22 @@
                 </div>
                 <div class="p-6 space-y-6">
                     <div class="flex gap-4">
-                        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm shadow-blue-200">1</div>
+                        <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm ">1</div>
                         <div>
                             <p class="font-semibold text-gray-800">Create a Department</p>
                             <p class="text-sm text-gray-600 mt-1">Define the ward name, type, current nurse count, and Available Working Time (AWT) breakdown. AWT = the hours a nurse is available for productive work after subtracting holidays, leave, and training days.</p>
-                            <p class="text-xs text-blue-600 mt-2 font-mono bg-blue-50 inline-block px-2 py-1 rounded">AWT = (Working Days − Public Holidays − Annual Leave − Sick Leave − Training Days) × Hours per Day</p>
+                            <p class="text-xs text-teal-700 mt-2 font-mono bg-teal-50 inline-block px-2 py-1 rounded">AWT = (Working Days − Public Holidays − Annual Leave − Sick Leave − Training Days) × Hours per Day</p>
                         </div>
                     </div>
                     <div class="flex gap-4">
-                        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm shadow-blue-200">2</div>
+                        <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm ">2</div>
                         <div>
                             <p class="font-semibold text-gray-800">Add Health Service Activities</p>
                             <p class="text-sm text-gray-600 mt-1">List every direct patient care task performed in the department. For each, enter the time standard (hours per occurrence) and the annual volume (total occurrences per year). The tool computes <strong>Standard Workload = AWT ÷ Time Standard</strong>, then <strong>Required Staff = Annual Volume ÷ Standard Workload</strong>.</p>
                         </div>
                     </div>
                     <div class="flex gap-4">
-                        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm shadow-blue-200">3</div>
+                        <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-sm ">3</div>
                         <div>
                             <p class="font-semibold text-gray-800">Add Support &amp; Additional Activities</p>
                             <p class="text-sm text-gray-600 mt-1"><strong>Support activities</strong> are recurring shift duties that consume nursing time but are not direct patient care (e.g., shift handover, ward rounds, documentation). Enter only the time standard in hours — no annual volume. The tool calculates the <strong>Category Allowance Factor (CAF) = 1 ÷ (1 − total support fraction)</strong>, which adjusts the clinical FTE requirement upward.</p>
@@ -86,7 +86,7 @@
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                     <h3 class="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
                         </svg>
                         WISN Ratio Interpretation
@@ -132,11 +132,11 @@
                                 </td>
                                 <td class="px-5 py-3.5 text-gray-600">Staffing precisely meets calculated requirements. Monitor as workload changes.</td>
                             </tr>
-                            <tr class="hover:bg-blue-50/30 transition-colors">
-                                <td class="px-5 py-3.5 font-bold text-blue-600 font-mono">&gt; 1.00</td>
+                            <tr class="hover:bg-teal-50/30 transition-colors">
+                                <td class="px-5 py-3.5 font-bold text-teal-700 font-mono">&gt; 1.00</td>
                                 <td class="px-5 py-3.5">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-100">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
                                         Surplus
                                     </span>
                                 </td>
@@ -151,7 +151,7 @@
             <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                     <h3 class="text-sm font-semibold text-gray-800 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z" />
                         </svg>
                         Key Formulas
@@ -159,13 +159,13 @@
                 </div>
                 <div class="p-6">
                     <div class="space-y-3 text-sm font-mono bg-gray-50 rounded-xl p-5 text-gray-700 border border-gray-100">
-                        <p><span class="text-blue-600 font-sans font-semibold">AWT</span> = (Working Days − Public Holidays − Annual Leave − Sick Leave − Training Days) × Hours/Day</p>
-                        <p><span class="text-blue-600 font-sans font-semibold">Standard Workload</span> = AWT ÷ Activity Time Standard</p>
-                        <p><span class="text-blue-600 font-sans font-semibold">Health Service FTE</span> = Σ (Annual Volume ÷ Standard Workload) for all Health Service activities</p>
-                        <p><span class="text-blue-600 font-sans font-semibold">CAF</span> = 1 ÷ (1 − Σ Support Activity Fractions)</p>
-                        <p><span class="text-blue-600 font-sans font-semibold">AAF FTE</span> = Σ (Annual Volume × Time Standard) ÷ AWT for Additional activities</p>
-                        <p><span class="text-blue-600 font-sans font-semibold">Required Staff</span> = (Health Service FTE × CAF) + AAF FTE</p>
-                        <p><span class="text-blue-600 font-sans font-semibold">WISN Ratio</span> = Current Staff ÷ Required Staff</p>
+                        <p><span class="text-teal-700 font-sans font-semibold">AWT</span> = (Working Days − Public Holidays − Annual Leave − Sick Leave − Training Days) × Hours/Day</p>
+                        <p><span class="text-teal-700 font-sans font-semibold">Standard Workload</span> = AWT ÷ Activity Time Standard</p>
+                        <p><span class="text-teal-700 font-sans font-semibold">Health Service FTE</span> = Σ (Annual Volume ÷ Standard Workload) for all Health Service activities</p>
+                        <p><span class="text-teal-700 font-sans font-semibold">CAF</span> = 1 ÷ (1 − Σ Support Activity Fractions)</p>
+                        <p><span class="text-teal-700 font-sans font-semibold">AAF FTE</span> = Σ (Annual Volume × Time Standard) ÷ AWT for Additional activities</p>
+                        <p><span class="text-teal-700 font-sans font-semibold">Required Staff</span> = (Health Service FTE × CAF) + AAF FTE</p>
+                        <p><span class="text-teal-700 font-sans font-semibold">WISN Ratio</span> = Current Staff ÷ Required Staff</p>
                     </div>
                 </div>
             </div>

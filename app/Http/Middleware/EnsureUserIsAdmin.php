@@ -10,7 +10,9 @@ class EnsureUserIsAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->is_admin, 403, 'Administrator access is required.');
+        $user = $request->user();
+
+        abort_unless($user?->is_admin || $user?->is_super_admin, 403, 'Administrator access is required.');
 
         return $next($request);
     }

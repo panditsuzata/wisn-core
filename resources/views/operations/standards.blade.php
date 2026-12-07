@@ -39,7 +39,7 @@
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                         <div>
                             <label for="unit_type" class="mb-1 block text-sm font-semibold text-gray-700">Inpatient unit type <span class="text-rose-500">*</span></label>
-                            <select id="unit_type" name="unit_type" required class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <select id="unit_type" name="unit_type" required class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                 <option value="">Choose a unit type</option>
                                 @foreach($unitTypes as $value => $label)
                                     <option value="{{ $value }}" {{ old('unit_type') === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -48,7 +48,7 @@
                         </div>
                         <div>
                             <label for="shift_code" class="mb-1 block text-sm font-semibold text-gray-700">Shift <span class="text-rose-500">*</span></label>
-                            <select id="shift_code" name="shift_code" required class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <select id="shift_code" name="shift_code" required class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                                 <option value="">Choose a handover</option>
                                 @foreach($shifts as $value => $label)
                                     <option value="{{ $value }}" {{ old('shift_code') === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -57,41 +57,41 @@
                         </div>
                         <div>
                             <label for="patients_per_nurse" class="mb-1 block text-sm font-semibold text-gray-700">Patients per nurse <span class="text-rose-500">*</span></label>
-                            <input id="patients_per_nurse" name="patients_per_nurse" type="number" min="0.01" max="9999" step="0.01" required value="{{ old('patients_per_nurse') }}" placeholder="Enter approved value" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <input id="patients_per_nurse" name="patients_per_nurse" type="number" min="0.01" max="9999" step="0.01" required value="{{ old('patients_per_nurse') }}" placeholder="Enter approved value" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                         <div>
                             <label for="minimum_nurses_per_shift" class="mb-1 block text-sm font-semibold text-gray-700">Minimum nurses per shift</label>
-                            <input id="minimum_nurses_per_shift" name="minimum_nurses_per_shift" type="number" min="0" max="1000" required value="{{ old('minimum_nurses_per_shift', 0) }}" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <input id="minimum_nurses_per_shift" name="minimum_nurses_per_shift" type="number" min="0" max="1000" required value="{{ old('minimum_nurses_per_shift', 0) }}" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                             <p class="mt-1 text-xs text-gray-500">Use the locally approved minimum; 0 means none is imposed by this entry.</p>
                         </div>
                         <div>
                             <label for="source_name" class="mb-1 block text-sm font-semibold text-gray-700">Standard / source name <span class="text-rose-500">*</span></label>
-                            <input id="source_name" name="source_name" type="text" maxlength="255" required value="{{ old('source_name') }}" placeholder="Hospital-approved nursing standard" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <input id="source_name" name="source_name" type="text" maxlength="255" required value="{{ old('source_name') }}" placeholder="Hospital-approved nursing standard" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                         <div>
                             <label for="source_version" class="mb-1 block text-sm font-semibold text-gray-700">Version / edition</label>
-                            <input id="source_version" name="source_version" type="text" maxlength="100" value="{{ old('source_version') }}" placeholder="e.g. 2026 revision" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <input id="source_version" name="source_version" type="text" maxlength="100" value="{{ old('source_version') }}" placeholder="e.g. 2026 revision" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                         <div class="md:col-span-2 lg:col-span-3">
                             <label for="source_url" class="mb-1 block text-sm font-semibold text-gray-700">Source link <span class="font-normal text-gray-400">(optional)</span></label>
-                            <input id="source_url" name="source_url" type="url" maxlength="2048" value="{{ old('source_url') }}" placeholder="https://..." class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <input id="source_url" name="source_url" type="url" maxlength="2048" value="{{ old('source_url') }}" placeholder="https://..." class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                         <div>
                             <label for="effective_from" class="mb-1 block text-sm font-semibold text-gray-700">Effective from <span class="text-rose-500">*</span></label>
-                            <input id="effective_from" name="effective_from" type="date" required value="{{ old('effective_from') }}" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <input id="effective_from" name="effective_from" type="date" required value="{{ old('effective_from') }}" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                         <div>
                             <label for="effective_to" class="mb-1 block text-sm font-semibold text-gray-700">Effective to <span class="font-normal text-gray-400">(optional)</span></label>
-                            <input id="effective_to" name="effective_to" type="date" value="{{ old('effective_to') }}" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <input id="effective_to" name="effective_to" type="date" value="{{ old('effective_to') }}" class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-teal-500 focus:ring-teal-500">
                         </div>
                         <div class="flex items-center gap-3 rounded-lg border border-gray-200 p-3">
-                            <input id="is_active" name="is_active" type="checkbox" value="1" {{ old('is_active') ? 'checked' : '' }} class="rounded border-gray-300 text-blue-700 shadow-sm focus:ring-blue-500">
+                            <input id="is_active" name="is_active" type="checkbox" value="1" {{ old('is_active') ? 'checked' : '' }} class="rounded border-gray-300 text-teal-700 shadow-sm focus:ring-teal-500">
                             <label for="is_active" class="text-sm font-semibold text-gray-700">Activate and approve this standard</label>
                         </div>
                     </div>
                     <div class="flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
                         <p class="max-w-3xl text-xs text-gray-500">Only an administrator can activate a ratio. Activation means the facility has approved it for calculations; document the approval in your source or local governance process.</p>
-                        <button type="submit" class="rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-800">Save target standard</button>
+                        <button type="submit" class="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800">Save target standard</button>
                     </div>
                 </form>
             </section>
@@ -128,7 +128,7 @@
                                     <td class="max-w-sm px-5 py-4 text-sm text-gray-700">
                                         <p class="font-medium">{{ $standard->source_name }}</p>
                                         @if($standard->source_version)<p class="mt-1 text-xs text-gray-500">{{ $standard->source_version }}</p>@endif
-                                        @if($standard->source_url)<a href="{{ $standard->source_url }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block break-all text-xs text-blue-700 underline">Open source</a>@endif
+                                        @if($standard->source_url)<a href="{{ $standard->source_url }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block break-all text-xs text-teal-700 underline">Open source</a>@endif
                                     </td>
                                     <td class="px-5 py-4 text-sm text-gray-700">
                                         {{ $standard->effective_from->format('j M Y') }}<br>

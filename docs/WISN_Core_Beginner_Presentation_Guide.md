@@ -194,7 +194,7 @@ One department can have many workload activities; each activity belongs to one d
 
 | Table | What it stores | Important fields / links |
 |---|---|---|
-| `users` | Application login accounts. | Name, email, password hash, verification timestamp, and the `is_admin` flag used for ratio configuration access. |
+| `users` | Application login accounts. | Name, email, password hash, verification timestamp, `is_admin` for regular Admin access, and `is_super_admin` for department/workload-profile management. |
 | `departments` | One row per hospital department. | Name, type, `current_staff`, annual workdays, holidays, leave, training, and hours per day. |
 | `workload_activities` | One row per task included in WISN. | `department_id`, name, type, time standard, annual volume. Department deletion cascades to these activities in the original schema. |
 
@@ -346,20 +346,21 @@ The guide above describes the **formula currently coded in this repository**. It
 
 ### B. Department management
 
-1. The user opens a department form.
-2. The browser sends a POST or PUT request.
+1. Signed-in users can read the department list (`GET /departments`) and workload profiles.
+2. Only a Super Admin can open department create/edit forms or submit create/update/delete requests; the corresponding routes use the `superadmin` middleware. Being a regular Admin is not enough.
 3. `DepartmentController` validates the fields and rejects a non-positive net working-day count.
 4. Eloquent writes the department row.
 5. The browser is redirected to the department list.
 
-**Files to show:** `app/Http/Controllers/DepartmentController.php`, `app/Models/Department.php`, `resources/views/departments/`, department migrations.
+**Files to show:** `routes/web.php`, `app/Http/Middleware/EnsureUserIsSuperAdmin.php`, `app/Http/Controllers/DepartmentController.php`, `app/Models/Department.php`, `resources/views/departments/`, department migrations.
 
 ### C. Workload activities
 
-1. Activity routes are nested under a department, for example `/departments/{department}/activities`.
-2. The controller validates name, type, time standard, and annual volume rules.
-3. The activity is stored with a `department_id` foreign key.
-4. The next dashboard/report request loads the updated activities and recalculates the WISN result; calculations are not cached in a separate results table.
+1. Activity routes are nested under a department, for example `/departments/{department}/activities`; signed-in users can read the workload profile.
+2. Only the Super Admin can create, edit, or delete workload activities; those mutation routes use the same `superadmin` middleware.
+3. The controller validates name, type, time standard, and annual volume rules.
+4. The activity is stored with a `department_id` foreign key.
+5. The next dashboard/report request loads the updated activities and recalculates the WISN result; calculations are not cached in a separate results table.
 
 **Files to show:** `app/Http/Controllers/WorkloadActivityController.php`, `app/Models/WorkloadActivity.php`, `resources/views/activities/`, workload-activity migration.
 
@@ -502,7 +503,7 @@ Use this as an **18–22 minute guided code tour**. It is written as presenter i
 
 **Find/show:** `Route::middleware(['auth', 'verified'])`, then the `GET /dashboard` route that points to `DashboardController::index`. Also point out the department/activity routes and `GET /report`, but stay on the dashboard route for the main trace.
 
-**Tell them:** “A route connects a URL and HTTP action to PHP code. When an authenticated browser asks for `/dashboard`, Laravel sends the request to `DashboardController::index`. The routes are grouped behind authentication middleware; the email-verification caveat is explained later, so I will not claim verification is effectively enforced without checking the User model.”
+**Tell them:** “A route connects a URL and HTTP action to PHP code. When an authenticated browser asks for `/dashboard`, Laravel sends the request to `DashboardController::index`. Department and workload-activity reads are available to signed-in users; their create/edit/update/delete routes are separately guarded by `superadmin`, so the regular Admin flag alone does not grant those permissions. The email-verification caveat is explained later, so I will not claim verification is effectively enforced without checking the User model.”
 
 **Move on:** “The route hands the request to the controller.”
 
@@ -640,9 +641,28 @@ Ask the learner to trace both paths back without reading. If they can say what e
 
 ---
 
-## 13. Local run and the current empty-database setup
+## 13. Local run and database setup
 
-A typical development machine needs PHP 8.1+, Composer, Node/npm, and a database configured in `.env`. This user’s current test database is already migrated and has a single administrator account; there is no need to migrate or seed again before following Section 14.
+A typical development machine needs PHP 8.1+, Composer, Node/npm, and a database configured in `.env`. Choose one of these demo setups only for a disposable local database:
+
+**For the empty-database walkthrough in Section 14**, run:
+
+```bash
+php artisan migrate:fresh
+php artisan db:seed --class=AdminUserSeeder
+```
+
+This recreates the schema and seeds only the two login accounts, leaving departments and workload activities empty. The Super Admin credentials are `superadmin@wisn.org` / `password`; the regular Admin credentials are `admin@wisn.org` / `password`.
+
+**For a prepopulated sample-data demonstration instead**, run:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+The default `DatabaseSeeder` creates the same two accounts, then seeds Intensive Care Unit (ICU), Emergency Department, General Medical Ward, and Surgical Ward with sample workload activities. It does not seed operational staffing standards. These are demo values, not approved clinical data.
+
+`migrate:fresh` drops and recreates all tables, so never run it against data that must be preserved. The default `DatabaseSeeder` deletes/replaces department and activity rows before adding its samples; do not run `php artisan db:seed` after beginning the manual walkthrough. `AdminUserSeeder` by itself does not change department/activity data, but rerunning it resets both demo passwords to `password` and reasserts the seeded role flags. If working with an existing database, back it up and use normal migrations; run `AdminUserSeeder` only if you intentionally want those demo accounts created or reset.
 
 If you need to start the local web process, run:
 
@@ -657,15 +677,9 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by `php artisan serve`, then visit `/login`.
+Open the URL printed by `php artisan serve`, then visit `/login`. The main navigation is rendered by `resources/views/layouts/navigation.blade.php`. For a manual empty-data demo, use the Super Admin to create departments and activities, and sign in as the regular Admin to verify those views are read-only. Operations target configuration remains available to Admin accounts, including the Super Admin.
 
-> **For the current manual-from-zero test: do not run `php artisan migrate:fresh` again and do not run `php artisan db:seed`.** `migrate:fresh` deletes all database rows before recreating tables. `DatabaseSeeder` calls the demo admin seeder, then deletes workload activities and departments before inserting its sample departments and activities. Running it would replace the clean manual-data exercise with demo data. No staffing ratios are seeded in any case.
-
-If you intentionally want a disposable sample-data database later, use `php artisan db:seed` only after confirming the database contains no data you need. The `AdminUserSeeder` alone creates/updates the demo account `admin@wisn.org` and resets its password to the repository's demo password `password`; it does not add departments or activities. Do not use that password outside local demonstration, and do not re-run that seeder if you have already changed the admin password and want to keep it.
-
-The application menus are rendered by `resources/views/layouts/navigation.blade.php`. The primary order for a manual clean-data test is: **login → Departments → Activities → Dashboard → Report/PDF → Operations → Profile → logout**. Operations target configuration is an admin-only subpage. The separate click-by-click and code-path test is in the next section.
-
-**Seed warning:** the current `DatabaseSeeder` is destructive to department/activity data. Never run it against real hospital or operational data. It also does not create staffing standards; local approval and entry are required before ratios are used.
+**Seed warning:** the default `DatabaseSeeder` is destructive to existing department/activity data. Never run it against real hospital or operational data. It does not create staffing standards; local approval and entry are required before target-based ratios are used.
 
 ### Demo order (about 4–6 minutes)
 
@@ -684,7 +698,7 @@ Emergency counts must be admitted/observation-bed patients only; OPD and walk-in
 
 ## 14. Hands-on walkthrough: test from an empty database
 
-This is the practical lab to follow in the browser. It assumes the database has already been migrated and contains only the administrator account, as in the current test setup. It deliberately creates data through the user interface so you can see how each form maps to Laravel code.
+This is the practical lab to follow in the browser. For a manual-from-zero exercise, migrate the database and seed only `AdminUserSeeder`, so the two demo accounts exist without department rows. It deliberately creates department/activity data through the user interface so you can see how each form maps to Laravel code.
 
 > **Safe test-data rule:** use the sample workloads and operational standards below only in a disposable local practice database. They are teaching numbers, not clinically approved workload volumes or patient-to-nurse ratios. In a real facility, enter only locally verified data and an approved staffing standard. Do not enter patient names or other identifiers.
 
@@ -692,16 +706,16 @@ This is the practical lab to follow in the browser. It assumes the database has 
 
 Before clicking around, check the premise:
 
-- You can log in with the administrator account that already exists.
+- Both demo accounts can log in: Super Admin `superadmin@wisn.org` / `password`, and regular Admin `admin@wisn.org` / `password`.
 - There are no departments or activities yet, and no operational standards are configured.
-- You already ran `php artisan migrate:fresh`; do not run it again during the walkthrough.
-- Do not run `php artisan db:seed` for this manual exercise. `DatabaseSeeder` deletes department and activity rows and then inserts a sample data set. `AdminUserSeeder` alone is also unnecessary if the admin already exists; rerunning it resets that demo account's password.
+- You already ran `php artisan migrate:fresh` and `php artisan db:seed --class=AdminUserSeeder`; do not run either again during the walkthrough.
+- Do not run `php artisan db:seed` for this manual exercise. `DatabaseSeeder` deletes department and activity rows and inserts the four baseline departments with sample activities. `AdminUserSeeder` alone creates/updates both accounts and does not add department data.
 
 If the web app is not running, start it from the repository root with `php artisan serve`. Open the URL printed in the terminal. If Vite assets are not built, run `npm run dev` in another terminal. These commands do not reset the database.
 
 ### Step 1 — Log in and arrive at the dashboard
 
-1. Open `/login` and enter the existing admin credentials.
+1. Open `/login` and sign in as either test account. Use `superadmin@wisn.org` to practise department/activity management; `admin@wisn.org` is read-only for those areas. Both demo passwords are `password`.
 2. The browser first makes `GET /login`. `routes/auth.php` maps it to `AuthenticatedSessionController@create`, which returns `resources/views/auth/login.blade.php`.
 3. Submitting the form sends `POST /login`. `AuthenticatedSessionController@store` calls `LoginRequest::authenticate()`, regenerates the session ID, and redirects to the intended page. The normal home path is `/dashboard` (`RouteServiceProvider::HOME`).
 4. `GET /dashboard` is registered in `routes/web.php` as `dashboard`. It passes through the authenticated application middleware and reaches `DashboardController@index`.
@@ -714,15 +728,15 @@ If the web app is not running, start it from the repository root with `php artis
 ### Step 2 — Open Departments and inspect the empty list
 
 1. Use the navigation link **Departments**. It points to `route('departments.index')`, which is `GET /departments`.
-2. `Route::resource('departments', DepartmentController::class)` in `routes/web.php` maps the request to `DepartmentController@index`.
+2. `GET /departments` in `routes/web.php` maps the request to `DepartmentController@index`; only department mutations are grouped behind the `superadmin` middleware.
 3. The controller runs `Department::withCount('activities')->get()` and passes the result to `resources/views/departments/index.blade.php`.
-4. With no rows, the view offers **Add First Department**. No department or activity row is created merely by opening the page.
+4. With no rows, **only the Super Admin** sees **Add First Department**. Regular Admin and other users can view the department list and workload profiles but cannot create, edit, delete, or change workload activities. The default `DatabaseSeeder` (not used for this empty-data exercise) provides Intensive Care Unit (ICU), Emergency Department, General Medical Ward, and Surgical Ward with sample activities.
 
-**Show:** the navigation link, the resource route, `DepartmentController@index`, the `Department` model, and the empty-state branch in `departments/index.blade.php`.
+**Show:** the navigation link, the `GET /departments` read route and Super Admin-only mutation routes in `routes/web.php`, `DepartmentController@index`, the `Department` model, and the empty-state branch in `departments/index.blade.php`.
 
 ### Step 3 — Add the first department
 
-Click **Add First Department** or **Add Department**. This is `GET /departments/create`, named `departments.create`. `DepartmentController@create` sends the available Operations classifications to `resources/views/departments/create.blade.php`.
+Sign in as the Super Admin, then click **Add First Department** or **Add Department**. This is `GET /departments/create`, named `departments.create`, and the route itself is guarded by the `superadmin` middleware. Regular Admin users do not see the button and receive 403 if they try the URL directly. `DepartmentController@create` sends the available Operations classifications to `resources/views/departments/create.blade.php`.
 
 The form has two separate “type” concepts. Their source and purpose are different:
 
@@ -858,8 +872,8 @@ Skip this step if you only want to test census capture. With no standard, Operat
 
 To demonstrate calculations and a count recommendation, only use the following invented standards in an isolated practice database. **Do not use these ratios as hospital policy.**
 
-1. On the Operations page select **Configure target ratios**. The link is shown to `is_admin` users.
-2. `GET /operations/standards` passes through `auth`, `verified`, and `admin` middleware. `EnsureUserIsAdmin` checks `users.is_admin`; `OperationalStaffingStandardController@index` supplies inpatient unit labels, supported day/night shifts, and saved standards to `resources/views/operations/standards.blade.php`.
+1. On the Operations page select **Configure target ratios**. The link is shown to Admins, including the Super Admin.
+2. `GET /operations/standards` passes through `auth`, `verified`, and `admin` middleware. `EnsureUserIsAdmin` allows `is_admin` or `is_super_admin`; `OperationalStaffingStandardController@index` supplies inpatient unit labels, supported day/night shifts, and saved standards to `resources/views/operations/standards.blade.php`.
 3. Enter a day standard for General inpatient ward: `patients per nurse = 4`, minimum `1`, source name `TRAINING ONLY — not a clinical policy`, version `demo`, effective-from date equal to the selected census date, no end date, activate/approve checked.
 4. Add another day standard for Surgical ward: `patients per nurse = 3`, minimum `1`, with the same clear training-only source label and date.
 5. Save each. `POST /operations/standards` validates the fields and writes through `OperationalStaffingStandardController@store` and the `OperationalStaffingStandard` model. If activated, the authenticated admin ID and time are stored as approval metadata. This is a demonstration of the software's approval mechanism, not evidence of clinical approval.
@@ -922,16 +936,16 @@ None is a substitute for another. Operations does not update the WISN dashboard 
 
 ### Step 14 — Open Admin Profile, User Profile, and log out
 
-There is no separate “Admin Profile” page. An administrator uses the same **Profile Settings** page as any other signed-in user; the `is_admin` flag only reveals the target-configuration link and authorizes the `/operations/standards` routes.
+There is no separate “Admin Profile” page. Admin and Super Admin accounts use the same **Profile Settings** page as any other signed-in user. `is_admin` permits target-standard configuration; `is_super_admin` permits department and workload-activity changes, and a Super Admin also passes the regular Admin middleware check.
 
 1. Open the user menu and click **Profile**. `GET /profile` → `ProfileController@edit` → `resources/views/profile/edit.blade.php`, which includes three partial forms.
-2. **Profile information:** save name/email. The form sends `PATCH /profile`; `ProfileController@update` uses `ProfileUpdateRequest`, fills the current user, clears `email_verified_at` if email changes, saves, and redirects back. It does not edit `is_admin`.
+2. **Profile information:** save name/email. The form sends `PATCH /profile`; `ProfileController@update` uses `ProfileUpdateRequest`, fills the current user, clears `email_verified_at` if email changes, saves, and redirects back. It does not edit `is_admin` or `is_super_admin`.
 3. **Password:** enter current/new/confirmation. The form sends `PUT /password` to Breeze's `Auth\PasswordController@update` and shows validation/status feedback.
-4. **Delete account:** the form sends `DELETE /profile` to `ProfileController@destroy`; it requires the current password, logs out, deletes the user, and invalidates the session. **Do not test account deletion on the only administrator**, or you may remove your only admin login.
-5. Optional: `/register` uses Breeze's `RegisteredUserController`; newly registered users receive the database default `is_admin=false`. There is no application screen to promote them to administrator. The current User model also does not implement `MustVerifyEmail`, so treat the `verified` middleware behavior as a caveat, not as guaranteed email enforcement.
+4. **Delete account:** the form sends `DELETE /profile` to `ProfileController@destroy`; it requires the current password, logs out, deletes the user, and invalidates the session. **Do not delete the only Super Admin account** if the facility still needs department/workload-profile management.
+5. Optional: `/register` uses Breeze's `RegisteredUserController`; newly registered users receive the database defaults `is_admin=false` and `is_super_admin=false`. There is no application screen to promote them to either role. The current User model also does not implement `MustVerifyEmail`, so treat the `verified` middleware behavior as a caveat, not as guaranteed email enforcement.
 6. Use the navigation logout action. `POST /logout` calls `AuthenticatedSessionController@destroy`, logs out, invalidates the session, and returns to `/`.
 
-**Show:** `routes/web.php`, `routes/auth.php`, `ProfileController`, `ProfileUpdateRequest`, the three `resources/views/profile/partials/` forms, `User.php`, and `EnsureUserIsAdmin.php`. Explain that registration/profile fields do not include an admin-role switch.
+**Show:** `routes/web.php`, `routes/auth.php`, `ProfileController`, `ProfileUpdateRequest`, the three `resources/views/profile/partials/` forms, `User.php`, `EnsureUserIsAdmin.php`, and `EnsureUserIsSuperAdmin.php`. Explain that registration/profile fields do not include a role switch.
 
 ### Final verification checklist for this clean-data run
 
@@ -946,7 +960,7 @@ There is no separate “Admin Profile” page. An administrator uses the same **
 - [ ] I left targets blank unless I deliberately used clearly labelled training-only standards in a disposable database.
 - [ ] I understand that an approved move is still only an aggregate human review and changes no nurse roster or actual counts.
 - [ ] I checked the same Profile Settings page as admin and understand why it is not a separate Admin Profile page.
-- [ ] I did not delete the only administrator account.
+- [ ] I did not delete the only Super Admin account needed to manage departments and workload activities.
 
 ### Presenter file order for this practical walkthrough
 
@@ -981,13 +995,13 @@ There is no separate “Admin Profile” page. An administrator uses the same **
 
 ### Important access-control caveat
 
-The `is_admin` flag and `admin` middleware restrict target-standard configuration to an administrator. Operational census entry and aggregate recommendation review are available to authenticated users; this is not a granular nursing-manager role system. The `AdminUserSeeder` creates a demo administrator, so its demo password must be changed and the account secured before deployment.
+The `is_admin` flag and `admin` middleware restrict target-standard configuration to Admins; Super Admin inherits that access. A separate `is_super_admin` flag and `superadmin` middleware restrict department and workload-activity create/update/delete actions to the Super Admin. Other signed-in users can view departments and workload profiles. Operational census entry and aggregate recommendation review remain available to authenticated users. The two demo accounts both use `password`, so change both passwords and secure the accounts before deployment.
 
 The current `User` model has its `MustVerifyEmail` implementation commented out. Laravel's `verified` middleware only enforces verification for models that implement the verification contract. Therefore, do not claim email verification is effectively enforced without checking/fixing that model behavior.
 
 ### Tests
 
-The repository includes standard Breeze authentication/profile tests, a WISN regression test, and operational feature tests for ratio-based required counts, midnight census-only behavior, OPD exclusion, missing standards, administrator-only configuration, recommendations, human approval, standard-change invalidation, stale rounds, superseding, and department-history protection. Run:
+The repository includes standard Breeze authentication/profile tests, `DepartmentAccessTest` for the seeded roles, read-only Admin/user access, and Super Admin department/activity CRUD, a WISN regression test, and operational feature tests for ratio-based required counts, midnight census-only behavior, OPD exclusion, missing standards, administrator-only configuration, recommendations, human approval, standard-change invalidation, stale rounds, superseding, and department-history protection. Run:
 
 ```bash
 php artisan test
@@ -1118,7 +1132,7 @@ Use the answer in quotes as the first response. Add detail only if the evaluator
 > “The operational schema has aggregate counts, not patient identifier fields. It has free-text notes, so the UI warns users not to enter names or identifiers.”
 
 **Q37. Are only managers allowed to configure and review?**
-> “Only an administrator can configure staffing standards. Authenticated users can enter census and record review decisions; this is not a granular nursing-manager permission system, so stronger role controls are needed before deployment.”
+> “Only a Super Admin can change department and workload-activity data. A regular Admin can configure staffing standards but cannot create, edit, or delete departments or activities. Authenticated users can enter census and record review decisions.”
 
 **Q38. Is email verification enforced?**
 > “The routes use Laravel's `verified` middleware name, but the current User model has the `MustVerifyEmail` implementation commented out. I would not claim verification is enforced until that is checked or corrected.”
@@ -1127,10 +1141,10 @@ Use the answer in quotes as the first response. Add detail only if the evaluator
 > “Turnover is a separate longer-term workforce-supply measure. I do not see a turnover table or service in this checked-in Laravel source, so it is not currently feeding the WISN calculation or operations recommendations.”
 
 **Q40. What are the main limitations?**
-> “The data are manually entered/demo-oriented, the model covers one facility, WISN inputs and operational ratios need local validation, there is no roster/skills integration, and role-based access needs further work.”
+> “The data are manually entered/demo-oriented, the model covers one facility, WISN inputs and operational ratios need local validation, and there is no roster/skills integration. Department/activity changes are Super Admin-only, but finer-grained access controls for other workflows remain limited.”
 
 **Q41. What would you build next?**
-> “First validate staffing standards with clinical leadership. Then add granular role-based access, a nurse roster and competency model, import reliable patient-flow and attendance data, show data freshness, and run recommendations in shadow mode before operational use.”
+> “First validate staffing standards with clinical leadership. Then define fine-grained access for operational entry and review, add a nurse roster and competency model, import reliable patient-flow and attendance data, show data freshness, and run recommendations in shadow mode before operational use.”
 
 **Q42. How do you know the calculations are correct?**
 > “The formula is isolated in a service and a regression test checks a known example. Before claiming clinical validation, I would run the test suite and compare representative outputs with independently checked manual calculations and expert-approved inputs.”
@@ -1178,7 +1192,7 @@ Use the answer in quotes as the first response. Add detail only if the evaluator
 
 - [ ] I will call seed values simulated/demo values unless I can verify their source.
 - [ ] I will not claim an EHR integration, automatic deployment, or clinical validation that is not in the code.
-- [ ] I know all users currently share department data and there is no manager-role authorization.
+- [ ] I know all users share this single-facility department data; only the Super Admin can change departments/workload profiles, while broader operational actions remain available to signed-in users.
 - [ ] I will not enter or show patient names/identifiers.
 - [ ] I ran `php artisan test` on a working environment—or will say clearly if I could not run it.
 - [ ] I have checked the email-verification caveat before claiming verified accounts.

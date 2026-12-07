@@ -21,7 +21,7 @@
     <div class="mt-6 flex flex-col items-center gap-4">
         <form method="POST" action="{{ route('verification.send') }}" class="w-full">
             @csrf
-            <button type="submit" class="w-full flex justify-center items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-2.5 px-4 rounded-lg shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            <button type="submit" class="w-full flex justify-center items-center gap-2 bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2.5 px-4 rounded-lg shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
                 {{ __('Resend Verification Email') }}
             </button>
         </form>

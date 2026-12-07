@@ -33,14 +33,33 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/operations/recommendations/{recommendation}/approve', [MobilizationRecommendationController::class, 'approve'])->name('operations.recommendations.approve');
     Route::post('/operations/recommendations/{recommendation}/decline', [MobilizationRecommendationController::class, 'decline'])->name('operations.recommendations.decline');
     
-    // Department Management (The CRUD routes)
-    Route::resource('departments', DepartmentController::class);
-    // Activity Management (Nested under specific departments)
+    // Department records are readable to signed-in users; only the Super Admin may mutate them.
+    Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
+    Route::get('/departments/create', [DepartmentController::class, 'create'])
+        ->middleware('superadmin')
+        ->name('departments.create');
+    Route::post('/departments', [DepartmentController::class, 'store'])
+        ->middleware('superadmin')
+        ->name('departments.store');
+    Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])
+        ->middleware('superadmin')
+        ->name('departments.edit');
+    Route::match(['put', 'patch'], '/departments/{department}', [DepartmentController::class, 'update'])
+        ->middleware('superadmin')
+        ->name('departments.update');
+    Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])
+        ->middleware('superadmin')
+        ->name('departments.destroy');
+    Route::get('/departments/{department}', [DepartmentController::class, 'show'])->name('departments.show');
+
+    // Workload profiles are readable to signed-in users; their CRUD is Super Admin-only.
     Route::get('departments/{department}/activities', [WorkloadActivityController::class, 'index'])->name('activities.index');
-    Route::post('departments/{department}/activities', [WorkloadActivityController::class, 'store'])->name('activities.store');
-    Route::get('departments/{department}/activities/{activity}/edit', [WorkloadActivityController::class, 'edit'])->name('activities.edit');
-    Route::put('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'update'])->name('activities.update');
-    Route::delete('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'destroy'])->name('activities.destroy');
+    Route::middleware('superadmin')->group(function () {
+        Route::post('departments/{department}/activities', [WorkloadActivityController::class, 'store'])->name('activities.store');
+        Route::get('departments/{department}/activities/{activity}/edit', [WorkloadActivityController::class, 'edit'])->name('activities.edit');
+        Route::put('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'update'])->name('activities.update');
+        Route::delete('departments/{department}/activities/{activity}', [WorkloadActivityController::class, 'destroy'])->name('activities.destroy');
+    });
     
     // PDF Report Generation
     Route::get('/report', [ReportController::class, 'generate'])->name('report.generate');

@@ -296,6 +296,7 @@ class OperationalStaffingTest extends TestCase
     public function test_unit_with_operational_history_cannot_be_deleted(): void
     {
         $user = User::factory()->create();
+        $user->forceFill(['is_super_admin' => true])->save();
         $date = Carbon::now(config('operations.timezone'))->toDateString();
         $ward = $this->createDepartment('General Ward', 8, 'general_ward');
 
